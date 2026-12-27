@@ -1,0 +1,15 @@
+# Tries the app's one-click installs on clean machines.
+name: Install test
+on: workflow_dispatch
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node scripts/install-test.cjs

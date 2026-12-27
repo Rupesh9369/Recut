@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp, ChevronDown, Clapperboard, FileInput, Folder, House, Layers, Pencil, Plug, Plus, Trash2 } from 'lucide-react'
+import { SlidersHorizontal, ArrowUp, ChevronDown, Clapperboard, FileInput, Folder, House, Layers, Pencil, Plug, Plus, Trash2 } from 'lucide-react'
+import Settings from './Settings'
 import { AGENT_NAMES, AgentMenu, LOGOS, NO_AI, Popup, useAgents, useClose } from './AgentBar'
 import Assets from './Assets'
 import { importPremiere } from './premiere'
@@ -25,6 +26,7 @@ export default function Dashboard({ open }: { open(id: string): void }) {
   const [prompt, setPrompt] = useState('')
   const [files, setFiles] = useState<string[]>([])
   const [popup, setPopup] = useState<DOMRect | null>(null)
+  const [settings, setSettings] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; p: { id: string; name: string } } | null>(null)
   const closePopup = useClose(setPopup)
   const { agents, ai, set, refresh } = useAgents()
@@ -61,6 +63,8 @@ export default function Dashboard({ open }: { open(id: string): void }) {
       <nav aria-label="Main">
         <div className="brand"><h1><button title="Home" onClick={() => setPage('Home')}><img src="./logo.svg" alt="" width="28" height="28" /> Recut</button></h1>{agents.filter((a) => a.signedIn).map((a) => <img key={a.id} className="logo" src={LOGOS[a.id]} alt={a.name} title={`${a.name} is signed in`} />)}</div>
         {NAV.map(([Icon, name]) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => setPage(name)}><Icon /> {name}</button>)}
+        <button onClick={() => setSettings(true)}><SlidersHorizontal /> Settings</button>
+        {settings && <Settings onClose={() => setSettings(false)} />}
         {!!list.length && <h2>Recents</h2>}
         {list.slice(0, 8).map((p) => <button key={p.id} className="recent" onClick={() => open(p.id)} onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, p }) }}>{p.name}</button>)}
       </nav>

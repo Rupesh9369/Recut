@@ -29,6 +29,7 @@ try {
 } catch {} // no .env: the stock tabs say so
 const { serveMcp, TOOLS, STUDIO_TOOLS } = require('./mcp.cjs')
 const { readPremiere } = require('./premiere.cjs')
+const tools = require('./tools.cjs')
 const { findAgent, listAgents, signIn, askAgent, askOllama } = require('./agent.cjs')
 const eleven = require('./eleven.cjs')
 const cloud = require('./cloud.cjs')
@@ -766,6 +767,13 @@ const LEARN = 'This request is to learn an editing style from the reference vide
 
 // The chat panel. Each question gets its own private MCP server, open only while Claude answers.
 let asking = null
+const installing = new Map()
+ipcMain.handle('tools', () => tools.list(data('bin')))
+ipcMain.handle('install-tool', (e, id) => {
+  if (!installing.has(id)) installing.set(id, tools.install(id, data('bin'), (line) => { if (!e.sender.isDestroyed()) e.sender.send('tool-progress', id, line) }).finally(() => installing.delete(id)))
+  return installing.get(id)
+})
+ipcMain.handle('ollama-pull', (e, name) => tools.pull(String(name), (line) => { if (!e.sender.isDestroyed()) e.sender.send('tool-progress', 'ollama-pull', line) }))
 ipcMain.handle('agent-list', () => listAgents({ openrouter: !!secret('openrouter') }))
 ipcMain.handle('agent-login', (_e, id) => signIn(id))
 const shownStyles = () => styles.list(data('styles')).map((s) => ({ ...s, cover: s.cover && pathToFileURL(s.cover).href }))

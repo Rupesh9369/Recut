@@ -2,6 +2,7 @@ import { setTheme, useTheme, type Theme } from './theme'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import KeyForm, { Ai33 } from './KeyForm'
+import Installs from './Installs'
 
 export type Config = { model: string; language: string; mcp: boolean; eleven: boolean; openrouter: boolean; ai33: boolean; deepgram: boolean; engine: Engine; command: string; json: string }
 export type Engine = 'local' | 'deepgram' | 'ai33'
@@ -18,7 +19,7 @@ export default function Settings({ onClose }: { onClose(): void }) {
   const [models, setModels] = useState<Model[]>([])
   const [busy, setBusy] = useState<Record<string, number>>({})
   const [error, setError] = useState('')
-  const [page, setPage] = useState<'transcription' | 'mcp' | 'keys'>('transcription')
+  const [page, setPage] = useState<'tools' | 'transcription' | 'mcp' | 'keys'>('tools')
   const change = async (c: KeyChange) => setConfig(await window.api.setSettings(c))
   const refresh = async () => setModels(await window.api.models())
 
@@ -49,6 +50,7 @@ export default function Settings({ onClose }: { onClose(): void }) {
       <nav>
         <button className="back-app" onClick={onClose}><X /> Close settings</button>
         <h2>Settings</h2>
+        <button aria-current={page === 'tools'} onClick={() => setPage('tools')}>AI tools</button>
         <button aria-current={page === 'transcription'} onClick={() => setPage('transcription')}>Transcription</button>
         <button aria-current={page === 'mcp'} onClick={() => setPage('mcp')}>MCP server</button>
         <button aria-current={page === 'keys'} onClick={() => setPage('keys')}>API keys</button>
@@ -57,6 +59,7 @@ export default function Settings({ onClose }: { onClose(): void }) {
         <label className="appearance">Appearance{' '}
           <select aria-label="Appearance" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}><option value="light">Light</option><option value="dark">Dark</option></select>
         </label>
+      {page === 'tools' && <Installs />}
       {page === 'transcription' && <>
       <h3>Transcription</h3>
       <label>Transcribed by{' '}

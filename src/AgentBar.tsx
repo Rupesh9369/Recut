@@ -10,6 +10,7 @@ import clineLogo from './logos/cline.svg'
 import ollamaLogo from './logos/ollama.svg'
 import KeyForm, { Ai33 } from './KeyForm'
 import { choose } from './choose'
+import { InstallButton } from './Installs'
 import { AudioLines, ChevronRight, FolderOpen, Mic, Music, Image, Paperclip, Plus, Sparkles, Video, Box, Library, Link } from 'lucide-react'
 import { make } from './Make'
 
@@ -36,6 +37,8 @@ export function useAgents() {
   })
   const refresh = useCallback(() => void window.api.agentList().then((found) => { setAgents(found); try { localStorage.setItem('agents', JSON.stringify(found)) } catch { /* storage full */ } }), [])
   useEffect(refresh, [])
+  // Something was installed from Settings or this menu.
+  useEffect(() => { addEventListener('tools-changed', refresh); return () => removeEventListener('tools-changed', refresh) }, [])
   const set = (change: Partial<Ai>) => setAi((now) => {
     const next = { ...now, ...change }
     localStorage.setItem('ai', JSON.stringify(next))
@@ -147,6 +150,7 @@ export function AgentMenu({ side, agents, ai, set, refresh }: AgentProps) {
           <button role="menuitemradio" aria-checked={a.id === ai.agent} disabled={!a.installed} onClick={() => set({ agent: a.id, ...picked(a.id), fast: false, chosen: true })}>
             <img className="logo" src={LOGOS[a.id]} alt="" /><span>{a.name}{!a.installed && <small>Not installed</small>}</span>{a.id === ai.agent && <i className="dot" />}
           </button>
+          {!a.installed && a.id !== 'openrouter' && <InstallButton id={a.id} />}
           {a.installed && a.id === 'openrouter' && <button className="pill" onClick={() => setKeying(!keying)}>{a.signedIn ? 'Key' : 'Add key'}</button>}
           {a.installed && a.id !== 'openrouter' && !a.signedIn && <button className="pill" title="Opens the sign-in; come back here after finishing it" onClick={() => { void window.api.agentLogin(a.id); setTimeout(refresh, 20000) }}>Sign in</button>}
         </div>

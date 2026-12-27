@@ -146,6 +146,10 @@ declare global {
       onCutoutProgress(fn: (p: number) => void): () => void
       settings(): Promise<Config>
       setSettings(change: KeyChange): Promise<Config>
+      tools(): Promise<import('./Installs').Install[]>
+      installTool(id: string): Promise<void>
+      ollamaPull(name: string): Promise<void>
+      onToolProgress(fn: (id: string, line: string) => void): () => void
       generate(name: string, args: Record<string, unknown>): Promise<string[]>
       credits(): Promise<number>
       library(): Promise<{ types: Record<string, string>; items: import('./Packs').Pack[] }>

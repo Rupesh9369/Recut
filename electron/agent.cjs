@@ -22,13 +22,15 @@ const CLAUDE_MODELS = [['', 'Default'], ['claude-fable-5-2', 'Fable 5.2'], ['cla
 
 function find(name, extra) {
   const exe = process.platform === 'win32' ? `${name}.exe` : name
-  const dirs = [...extra, ...(process.env.PATH ?? '').split(path.delimiter), '/usr/local/bin', '/opt/homebrew/bin']
+  const dirs = [...extra, ...(process.env.PATH ?? '').split(path.delimiter), path.join(os.homedir(), '.local', 'bin'), '/usr/local/bin', '/opt/homebrew/bin']
   return dirs.map((d) => d && path.join(d, exe)).find((f) => f && fs.existsSync(f)) ?? null
 }
 
+const npmModules = () => (process.platform === 'win32' ? path.join(process.env.APPDATA ?? '', 'npm', 'node_modules') : path.join(os.homedir(), '.local', 'lib', 'node_modules'))
+
 // An npm package's own command, for tools that come with no .exe to start.
 function script(pkg, name) {
-  const root = path.join(process.env.APPDATA ?? '', 'npm', 'node_modules', ...pkg.split('/'))
+  const root = path.join(npmModules(), ...pkg.split('/'))
   try {
     const { bin } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
     const file = path.join(root, typeof bin === 'string' ? bin : bin[name])
@@ -55,7 +57,7 @@ function findAgent(id) {
   const bin = path.join(process.env.LOCALAPPDATA ?? '', 'OpenAI', 'Codex', 'bin')
   let versions = []
   try { versions = fs.readdirSync(bin).map((d) => path.join(bin, d)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs) } catch {}
-  return find('codex', [...versions, '/Applications/Codex.app/Contents/Resources']) ?? script(PACKAGES.codex, 'codex')
+  return find('codex', [...versions, path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'OpenAI', 'Codex', 'bin'), '/Applications/Codex.app/Contents/Resources']) ?? script(PACKAGES.codex, 'codex')
 }
 
 // The models Codex itself last listed for this account.
@@ -131,7 +133,9 @@ function signIn(id) {
   if (!exe) throw new Error('Not installed on this computer.')
   if (id === 'ollama') return void spawn(exe, ['serve'], { detached: true, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref()
   if (id === 'opencode' || id === 'kilo' || id === 'cline') return void spawn(...launch(exe, id === 'cline' ? ['auth'] : ['auth', 'login']), { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
-  spawn(exe, id === 'claude' ? ['auth', 'login'] : ['login'], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
+  // Antigravity signs in from its own screen, which on a Mac needs a Terminal window.
+  if (id === 'antigravity' && process.platform === 'darwin') return void spawn('osascript', ['-e', `tell app "Terminal" to do script ${JSON.stringify(JSON.stringify(exe))}`, '-e', 'tell app "Terminal" to activate'], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
+  spawn(exe, id === 'claude' ? ['auth', 'login'] : id === 'antigravity' ? [] : ['login'], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
 }
 
 // Antigravity reads tool servers only from its own config file, so our entry is there just while it answers.
@@ -338,4 +342,4 @@ function askOllama({ prompt, model, session, tools, call, base = OLLAMA }, onEve
   return { done, stop: () => stop.abort() }
 }
 
-module.exports = { askOllama, findAgent, agyModels, agyServer, listAgents, codexModels, signIn, readLine, command, askAgent }
+module.exports = { find, askOllama, findAgent, agyModels, agyServer, listAgents, codexModels, signIn, readLine, command, askAgent }

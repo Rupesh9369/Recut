@@ -5,6 +5,7 @@
   Var VoiceTiny
   Var VoiceBase
   Var VoiceSmall
+  Var VoiceLarge
   Var WantClaude
   Var WantCodex
   Var WantOpenCode
@@ -48,7 +49,9 @@
     Pop $VoiceBase
     ${NSD_CreateRadioButton} 0 36u 100% 12u "Small, 250 MB: better for Hindi, slower"
     Pop $VoiceSmall
-    ${NSD_CreateRadioButton} 0 54u 100% 12u "Skip: download later in Settings"
+    ${NSD_CreateRadioButton} 0 54u 100% 12u "Large v3 Turbo, 760 MB: most accurate, needs a good PC"
+    Pop $VoiceLarge
+    ${NSD_CreateRadioButton} 0 72u 100% 12u "Skip: download later in Settings (more models there)"
     Pop $1
     ${NSD_Check} $VoiceBase
     nsDialogs::Show
@@ -67,6 +70,10 @@
     ${NSD_GetState} $VoiceSmall $0
     ${If} $0 == ${BST_CHECKED}
       StrCpy $VoiceModel "small"
+    ${EndIf}
+    ${NSD_GetState} $VoiceLarge $0
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $VoiceModel "large-v3-turbo"
     ${EndIf}
   FunctionEnd
 
