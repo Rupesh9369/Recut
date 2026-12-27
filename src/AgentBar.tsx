@@ -9,15 +9,17 @@ import kiloLogo from './logos/kilo.svg'
 import clineLogo from './logos/cline.svg'
 import ollamaLogo from './logos/ollama.svg'
 import KeyForm, { Ai33 } from './KeyForm'
+import { choose } from './choose'
 import { AudioLines, ChevronRight, FolderOpen, Mic, Music, Image, Paperclip, Plus, Sparkles, Video, Box, Library, Link } from 'lucide-react'
 import { make } from './Make'
 
 export type AgentModel = { id: string; name: string; efforts: string[]; fast: boolean }
 export type AgentInfo = { id: string; name: string; installed: boolean; signedIn: boolean; models: AgentModel[] }
-export type Ai = { agent: string; mode: 'agent' | 'image' | 'music' | 'voice' | 'sfx'; model: string; effort: string; fast: boolean; auto: 'ask' | 'allow' | 'custom'; kinds: string[] }
+export type Ai = { agent: string; mode: 'agent' | 'image' | 'music' | 'voice' | 'sfx'; model: string; effort: string; fast: boolean; auto: 'ask' | 'allow' | 'custom'; kinds: string[]; chosen?: boolean }
 export const AGENT_NAMES: Record<string, string> = { codex: 'Codex', claude: 'Claude Code', antigravity: 'Antigravity', opencode: 'OpenCode', openrouter: 'OpenRouter', kilo: 'Kilo Code', cline: 'Cline', ollama: 'Ollama' }
 export const LOGOS: Record<string, string> = { codex: codexLogo, claude: claudeLogo, antigravity: antigravityLogo, opencode: opencodeLogo, openrouter: openrouterLogo, kilo: kiloLogo, cline: clineLogo, ollama: ollamaLogo }
 
+export const NO_AI = 'No AI tool found on this computer. Install Antigravity, Claude Code, Codex or Ollama; Recut picks it up by itself.'
 // What an agent starts with until the user picks something else.
 const PICK: Record<string, { model: string; effort: string }> = { claude: { model: 'claude-sonnet-5-6', effort: 'medium' }, codex: { model: 'gpt-6.3-astra', effort: 'low' } }
 const picked = (agent: string) => PICK[agent] ?? { model: '', effort: '' }
@@ -39,6 +41,17 @@ export function useAgents() {
     localStorage.setItem('ai', JSON.stringify(next))
     return next
   })
+  // Nothing picked yet, or the pick is gone: take what this computer has.
+  useEffect(() => {
+    const agent = choose(agents, ai.agent, ai.chosen)
+    if (agent !== ai.agent) set({ agent, ...picked(agent), fast: false })
+  }, [agents])
+  // With nothing ready, look again on coming back from installing or signing in.
+  useEffect(() => {
+    if (agents.some((a) => a.installed && a.signedIn)) return
+    addEventListener('focus', refresh)
+    return () => removeEventListener('focus', refresh)
+  }, [agents])
   // A starting model that this account does not list is left to the agent.
   const listed = agents.find((a) => a.id === ai.agent)?.models
   const usable = listed?.length && ai.model && !listed.some((m) => m.id === ai.model) ? { ...ai, model: '', effort: '' } : ai
@@ -128,9 +141,10 @@ export function AgentMenu({ side, agents, ai, set, refresh }: AgentProps) {
     <>
       <h5>Agent</h5>
       {!agents.length && <p>Looking for agents...</p>}
+      {agents.length > 0 && !agents.some((a) => a.installed) && <p>{NO_AI}</p>}
       {agents.map((a) => (
         <div key={a.id} className="agent-row" data-on={a.id === ai.agent}>
-          <button role="menuitemradio" aria-checked={a.id === ai.agent} disabled={!a.installed} onClick={() => set({ agent: a.id, ...picked(a.id), fast: false })}>
+          <button role="menuitemradio" aria-checked={a.id === ai.agent} disabled={!a.installed} onClick={() => set({ agent: a.id, ...picked(a.id), fast: false, chosen: true })}>
             <img className="logo" src={LOGOS[a.id]} alt="" /><span>{a.name}{!a.installed && <small>Not installed</small>}</span>{a.id === ai.agent && <i className="dot" />}
           </button>
           {a.installed && a.id === 'openrouter' && <button className="pill" onClick={() => setKeying(!keying)}>{a.signedIn ? 'Key' : 'Add key'}</button>}

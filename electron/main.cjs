@@ -790,7 +790,7 @@ ipcMain.handle('agent-stop', () => asking?.stop?.())
 ipcMain.handle('agent-ask', async (e, { agent, prompt, model, effort, fast, image, session, solo, files, style, learn, allow } = {}) => {
   if (asking) throw new Error('Still working on the last request.')
   const exe = findAgent(agent)
-  if (!exe) throw new Error('That agent is not installed on this computer.')
+  if (!exe) throw new Error('This AI tool is not installed. Install Antigravity, Claude Code, Codex or Ollama, then pick it under the chat box.')
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('Nothing to ask.')
   // These go on a command line: plain words only.
   if ([model, effort].some((v) => v && !/^[a-z0-9][a-z0-9._:\/-]{0,80}$/i.test(v))) throw new Error('Unknown model or effort.')

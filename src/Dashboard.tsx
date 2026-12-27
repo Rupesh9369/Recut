@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUp, ChevronDown, Clapperboard, FileInput, Folder, House, Layers, Pencil, Plug, Plus, Trash2 } from 'lucide-react'
-import { AGENT_NAMES, AgentMenu, LOGOS, Popup, useAgents, useClose } from './AgentBar'
+import { AGENT_NAMES, AgentMenu, LOGOS, NO_AI, Popup, useAgents, useClose } from './AgentBar'
 import Assets from './Assets'
 import { importPremiere } from './premiere'
 import { makeProject, deleteProject, projects, renameProject } from './project'
@@ -92,10 +92,11 @@ export default function Dashboard({ open }: { open(id: string): void }) {
               <div className="ideas">{IDEAS.map(([name, text]) => <button key={name} onClick={() => setPrompt(text)}>{name}</button>)}</div>
             </div>
             {/* Editing needs no account of ours: the AI works through the user's own sign-in. */}
-            {agents.length > 0 && !agents.some((a) => a.signedIn && (a.id === 'claude' || a.id === 'codex')) && (
+            {agents.length > 0 && !agents.some((a) => a.signedIn) && (
               <div className="agent-logins">
-                <h3>Sign in</h3>
-                {agents.filter((a) => a.installed && (a.id === 'claude' || a.id === 'codex')).map((a) => (
+                <h3>{agents.some((a) => a.installed) ? 'Sign in' : 'Set up AI'}</h3>
+                {!agents.some((a) => a.installed) && <p>{NO_AI}</p>}
+                {agents.filter((a) => a.installed && ['claude', 'codex', 'antigravity'].includes(a.id)).map((a) => (
                   <div key={a.id}><img className="logo" src={LOGOS[a.id]} alt="" width="18" height="18" /><span>{a.name}</span>
                     <button onClick={() => void window.api.agentLogin(a.id).then(() => setTimeout(refresh, 8000))}>Sign in</button>
                   </div>

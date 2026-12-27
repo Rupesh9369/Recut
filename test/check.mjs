@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { choose } from '../src/choose.ts'
 import { POSTER_LOOKS, share } from '../src/posterDraw.ts'
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -568,6 +569,16 @@ assert.deepEqual(share([{ n: 1 }, { above: true }], 1), [1, 0])
   execFileSync(ffmpeg, ['-v', 'error', '-y', ...rampArgs(file('talk.mp4'), '0', [[1, 2], [1, 0.5]], 30, true), 'ramp.mp4'], { cwd: dir })
   const long = /Duration: 00:00:0?([\d.]+)/.exec(spawnSync(ffmpeg, ['-hide_banner', '-i', file('ramp.mp4')]).stderr.toString())[1]
   assert.ok(Math.abs(+long - 2.5) < 0.15, `ramp is ${long}s`)
+}
+// The AI tool is picked from what is installed, unless the user's own pick still is.
+{
+  const has = (...rows) => rows.map(([id, installed, signedIn]) => ({ id, installed, signedIn }))
+  const found = has(['codex', false, false], ['claude', true, false], ['antigravity', true, true])
+  assert.equal(choose(found, 'codex'), 'antigravity')
+  assert.equal(choose(found, 'claude', true), 'claude')
+  assert.equal(choose(found, 'claude'), 'antigravity')
+  assert.equal(choose(has(['codex', false, false], ['claude', true, false]), 'codex'), 'claude')
+  assert.equal(choose(has(['codex', false, false]), 'codex'), 'codex')
 }
 // Following a patch, and turning an eye towards the camera.
 {
