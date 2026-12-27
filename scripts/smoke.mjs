@@ -58,6 +58,8 @@ try {
     check(false, name + ' answers')
   }
   await sleep(6500) // the intro
+  // Creating a project asks for a folder; there is nobody to answer on a test machine.
+  await main(`(() => { require('electron').dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [${JSON.stringify(dir)}] }) })()`)
   await click('Blank project')
   // Studio opens first where an AI tool is installed; without one the editor may already be up.
   await page("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Open in editor')?.click()")
