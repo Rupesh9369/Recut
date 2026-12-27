@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cream and Noir Kinetic</title>
+<!-- Keep beside this file: gsap.min.js (library/assets/vendor), inter-tight-latin-var.woff2 (library/assets/fonts),
+     clown.png / cool.png (Noto emoji). Render: render_html, width 1080, height 1920, fps 25 or 30,
+     transparent false. Change CONFIG and data-duration below; word times come from the voice-over. -->
+<script>window.__timelines = window.__timelines || {};</script>
+<style>
+@font-face{font-family:'IT';src:url(inter-tight-latin-var.woff2);font-weight:100 900}
+html,body{margin:0;padding:0;overflow:hidden;background:#000}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+/* everything is laid out in a 720x1280 space, then scaled to the render size */
+#root{position:absolute;left:0;top:0;width:720px;height:1280px;transform-origin:0 0;font-family:'IT',sans-serif;background:#000}
+.sc,.cam,.fx{position:absolute;left:0;top:0;width:720px;height:1280px}
+.sc{visibility:hidden;overflow:hidden}
+.cream{background:#fdf6ef}
+.noir{background:#030303}
+.a{position:absolute}
+.w{position:absolute;white-space:nowrap;line-height:1;letter-spacing:-0.028em;transform:translate(-50%,-50%)}
+.w span{display:inline-block}
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="kinetic" data-start="0" data-duration="17.8" data-fps="25" data-width="720" data-height="1280">
+<div id="root"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+(function(){
+/* ============================ CONFIG ============================
+   Times are seconds of the finished video. Coordinates are in a 720x1280 frame.
+   Text is laid out in lines: [x-centre, y-centre, [[word, colour, appear-time, size, suffix?]...]]
+   Colour keys: k black, g grey-black, r red, w white. suffix = dark punctuation stuck to the word.
+   Swap words/times for the new voice-over; keep the layout.
+   Assets: a path (PNG with transparency) or null for a placeholder.           */
+const CONFIG = {
+  duration: 17.8,
+  from: 0,            // start this many seconds in (for rendering in pieces)
+  assets: { object1:null, figure:null, object2:null, props:null, screenshot:null, logo:null,
+            emoji1:'clown.png', emoji2:'cool.png', barcode:null, badge:null, butterfly:null },
+  emojiText: { emoji1:'🤡', emoji2:'😎' },   // used only when the emoji asset is null
+  cardTitle: 'Value',
+  cardRows: [ ['eye','No eyeballs',7.52], ['target','No impact',8.28], ['money','No earnings',8.88] ],
+  scenes: [
+    // line = [x-centre, y-centre, [ [word, colour, appear-time, size], ... ]]
+    {id:'poster', type:'poster', t:[0,1.64], lines:[
+      [335,501,[['You’ve','k',0.04,53],['got','k',0.24,53],['the','k',0.44,53]]],
+      [372,576,[['ideas','r',0.64,86],['and','g',0.84,59]]],
+      [436,690,[['content','r',1.12,109]]]]},
+    {id:'head', type:'head', t:[1.64,3.2], lines:[
+      [352,287,[['But','g',1.68,82],['your','g',1.88,82]]],
+      [361,374,[['growth','r',2.08,98,'?']]]], after:[
+      [359,1044,[['still','w',2.44,140],['stuck','w',2.64,140]]]]},
+    {id:'glow1', type:'glow', t:[3.2,4.08], lines:[[359,642,[['Because','w',3.22,51],['content','r',3.32,75]]]]},
+    {id:'glow2', type:'glow', t:[4.08,4.88], lines:[
+      [348,646,[['without','w',4.09,65],['an','w',4.20,65]]],
+      [358,708,[['audience','r',4.28,96]]]]},
+    {id:'clown', type:'road', t:[4.88,5.96], emoji:'emoji1', lines:[
+      [357,470,[['is','k',4.96,62],['just','k',5.12,62],['noise','r',5.32,98]]]]},
+    {id:'case', type:'object', t:[5.96,7.48], lines:[
+      [357,385,[['And','w',6.00,43],['the','w',6.16,43],['audience','r',6.28,85]]],
+      [489,850,[['is','w',6.66,45],['the','w',6.84,45],['real','w',7.00,45]]],
+      [277,920,[['money','r',7.16,89]]]]},
+    {id:'card', type:'card', t:[7.48,9.56], lines:[]},
+    {id:'brand', type:'brand', t:[9.56,11.36], lines:[
+      [359,681,[['doesn’t','g',10.30,51],['reward','r',10.44,81],['effort','g',10.62,51]]]]},
+    {id:'type', type:'type', t:[11.36,12.86], lines:[
+      [357,592,[['It','k',11.40,57],['rewards','k',11.64,57]]],
+      [359,656,[['strategy','r',11.88,112]]]]},
+    {id:'shot', type:'shot', t:[12.66,14.16], iris:true, lines:[]},
+    {id:'props', type:'props', t:[14.16,15.56], lines:[
+      [357,488,[['Your','k',14.20,60],['content’s','k',14.44,60]]],
+      [359,562,[['working','r',14.68,106],['hard','r',14.92,94]]]]},
+    {id:'smart', type:'road', t:[15.56,16.42], emoji:'emoji2', lines:[
+      [355,505,[['But','k',15.60,97],['not','k',15.76,93]]],
+      [364,600,[['smart','r',15.92,170]]]]},
+    {id:'cta', type:'glow', t:[16.22,17.12], iris:true, echo:true, lines:[
+      [357,644,[['Hit','w',16.32,46],['the','w',16.44,46],['DM','r',16.52,64],['button','w',16.60,46]]]]},
+    {id:'cta2', type:'glow', t:[17.12,17.8], echo:true, lines:[
+      [357,643,[['to','w',17.16,48],['fix','r',17.24,64],['that','w',17.33,48]]]]}
+  ]
+};
+/* ================================================================ */
+
+const COL={k:'#0d0b0b',g:'#2b292a',r:'#f4111a',w:'#f7f7f7'};
+const root=document.getElementById('root');
+function fit(){ root.style.transform=`scale(${window.innerWidth/720})`; }
+fit(); window.addEventListener('resize',fit);
+const tl=gsap.timeline({paused:true});
+const el=(cls,parent,css)=>{const d=document.createElement('div');d.className=cls||'';if(css)d.style.cssText+=css;(parent||root).appendChild(d);return d;};
+const box=(p,x,y,w,h,css)=>el('a',p,`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;`+(css||''));
+function asset(p,key,x,y,w,h,extra){
+  const src=CONFIG.assets[key]; const b=box(p,x,y,w,h,extra);
+  if(!src && ['barcode','badge','butterfly'].includes(key)) return b;   // decorations: empty when not given
+  if(src){const i=new Image();i.src=src;i.style.cssText='width:100%;height:100%;object-fit:contain';b.appendChild(i);}
+  else b.innerHTML=`<div style="width:100%;height:100%;border:3px dashed #999;border-radius:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#999;font:600 ${Math.max(12,h/8)}px IT">${key}</div>`;
+  return b;
+}
+function line(p,L,dark,inCircle){
+  const [x,y,ws]=L; const big=Math.max(...ws.map(w=>w[3]));
+  const d=el('w',p,`left:${x}px;top:${y}px;display:flex;align-items:baseline;column-gap:${Math.min(...ws.map(w=>w[3]))*0.2}px`);
+  ws.forEach(([t,c,at,s,suffix])=>{
+    const sp=document.createElement('span'); sp.textContent=t; d.appendChild(sp);
+    const red=c==='r'; sp.style.cssText=`font-size:${s}px;font-weight:${red||s>100?700:500};color:${inCircle&&red?'#f93f49':inCircle?'#3b393a':COL[c]}`;
+    if(suffix){const q=document.createElement('b');q.textContent=suffix;q.style.color='#2b292a';sp.appendChild(q);}
+    if(dark) sp.style.textShadow=red?'0 0 18px rgba(255,20,20,.9),0 0 60px rgba(255,0,0,.7),0 0 110px rgba(255,0,0,.35)':'0 0 16px rgba(255,255,255,.75),0 0 56px rgba(255,255,255,.45),0 0 100px rgba(255,255,255,.2)';
+    // word entrance: fades in, lifts 10% of its size, loses blur (5 frames; red key words 7)
+    tl.fromTo(sp,{opacity:0,y:s*0.1,filter:'blur(3px)'},{opacity:1,y:0,filter:'blur(0px)',duration:red?0.28:0.2,ease:'power2.out',immediateRender:true},at);
+  });
+  return d;
+}
+function grid(p,x,y,w,h,col){
+  return box(p,x,y,w,h,`background-image:radial-gradient(circle at 1px 1px,${col} 3px,transparent 3.5px),linear-gradient(${col} 1px,transparent 1px),linear-gradient(90deg,${col} 1px,transparent 1px);background-size:65px 65px;opacity:.22;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent)`);
+}
+function road(p,t0,d){ // thick grey S-curve that draws itself
+  const ns='http://www.w3.org/2000/svg', s=document.createElementNS(ns,'svg');
+  s.setAttribute('width',720);s.setAttribute('height',1280);s.style.cssText='position:absolute;left:0;top:0';
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d','M60,-80 C330,120 300,380 340,640 C380,940 470,1110 790,1300');
+  path.setAttribute('fill','none');path.setAttribute('stroke','rgba(75,68,66,.37)');path.setAttribute('stroke-width','122');
+  s.appendChild(path);p.appendChild(s); const L=1750;
+  path.style.strokeDasharray=L;
+  tl.fromTo(path,{strokeDashoffset:L},{strokeDashoffset:0,duration:d,ease:'power1.inOut',immediateRender:true},t0);
+}
+const ICON={
+  eye:'<path d="M2 24C10 10 18 7 25 7s15 3 23 17c-8 14-16 17-23 17S10 38 2 24Z" fill="#111"/><circle cx="25" cy="24" r="9" fill="none" stroke="#8e8e8e" stroke-width="4"/><path d="M8 45 43 3" stroke="#8e8e8e" stroke-width="10"/><path d="M8 45 43 3" stroke="#111" stroke-width="4"/>',
+  target:'<g fill="none" stroke="#111" stroke-width="5"><circle cx="24" cy="26" r="20"/><circle cx="24" cy="26" r="10"/></g><circle cx="24" cy="26" r="3" fill="#111"/><path d="M24 26 8 8m-4 4 6 0 0-9" stroke="#111" stroke-width="4" fill="none"/>',
+  money:'<g transform="rotate(38 25 25)"><rect x="3" y="14" width="44" height="23" rx="3" fill="#111"/><circle cx="25" cy="25" r="6" fill="none" stroke="#8e8e8e" stroke-width="3"/></g><path d="M6 4 44 46" stroke="#111" stroke-width="3"/>'};
+
+CONFIG.scenes.forEach(S=>{
+  const [a,b]=S.t, D=b-a;
+  const light=['poster','road','card','brand','type','props'].includes(S.type);
+  const sc=el('sc '+(light?'cream':'noir'),root); const cam=el('cam',sc);
+  tl.set(sc,{visibility:'visible'},a); if(b<CONFIG.duration) tl.set(sc,{visibility:'hidden'},b);
+  const zoom=(el_,from,to,t,d,ease,origin)=>tl.fromTo(el_,{scale:from,transformOrigin:origin||'360px 640px'},{scale:to,duration:d,ease:ease,immediateRender:false},t);
+
+  if(S.type==='poster'){
+    grid(cam,370,585,420,520,'#777');
+    const obj=asset(cam,'object1',95,630,380,900,'filter:drop-shadow(14px 24px 26px rgba(0,0,0,.22))');
+    asset(cam,'barcode',517,193,146,66);
+    asset(cam,'badge',395,1030,196,26);
+    const fly=asset(cam,'butterfly',0,0,56,56);
+    tl.fromTo(fly,{x:300,y:640,opacity:0},{x:470,y:600,opacity:1,duration:0.5,ease:'power1.out',immediateRender:true},0.05);
+    tl.to(fly,{x:580,y:565,duration:0.9,ease:'sine.inOut'},0.55);
+    tl.to(fly,{keyframes:[{scaleX:.35},{scaleX:1}],duration:0.16,repeat:9,ease:'none'},0.05);
+    zoom(cam,0.62,0.97,a,1.0,'expo.out','360px 420px'); zoom(cam,0.97,1.02,a+1.0,0.4,'none','360px 420px');
+    zoom(cam,1.02,1.45,1.40,0.24,'power3.in','360px 700px');
+    const blink=el('fx',sc,'background:#000;opacity:0;z-index:9');   // 3-frame black blink into the cut
+    tl.set(blink,{opacity:.5},1.44);tl.set(blink,{opacity:1},1.48);tl.set(blink,{opacity:.5},1.52);tl.set(blink,{opacity:0},1.56);tl.set(blink,{opacity:.5},1.60);
+    void obj;
+  }
+  if(S.type==='head'){
+    const g=el('cam',cam); grid(g,360,500,440,300,'#888');
+    asset(g,'figure',360,800,600,720,'');
+    box(g,360,338,415,415,'border-radius:50%;background:#fbfbfb;box-shadow:0 0 46px 8px rgba(255,255,255,.55)');
+    zoom(g,0.57,1,a,1.5,'expo.out','360px 645px');
+    S.lines.forEach(L=>line(g,L,false,true));
+    S.after.forEach(L=>line(cam,L,true));
+  }
+  if(S.type==='glow'){
+    zoom(cam,1,1.035,a,D,'none');
+    if(S.echo){ // dim stretched duplicate of the line behind it
+      const e=el('cam',cam,'opacity:.16;filter:blur(3px)');
+      S.lines.forEach(L=>line(e,L,true));
+      tl.set(e,{scaleX:1.45,scaleY:1.05,transformOrigin:'360px 645px'},a);
+    }
+  }
+  if(S.type==='road'){
+    road(cam,a+0.04,0.3);
+    const em=CONFIG.emojiText[S.emoji];
+    const mk=(x,y,size,blur,op)=>{ if(CONFIG.assets[S.emoji]) return asset(cam,S.emoji,x,y,size,size,`filter:blur(${blur}px);opacity:${op}`);
+      const d=box(cam,x,y,size,size,`font:${size*0.86}px/${size}px 'Segoe UI Emoji','Apple Color Emoji';text-align:center;filter:blur(${blur}px);opacity:${op}`); d.textContent=em; return d; };
+    const clown=S.id==='clown';
+    const hero=mk(360,clown?678:708,clown?290:265,0,1);
+    const c1=mk(690,clown?70:20,300,3,.62), c2=mk(clown?20:10,clown?1110:1160,clown?360:380,3,.55);
+    grid(cam,365,640,460,420,'#777');
+    hero.style.zIndex=2;
+    zoom(cam,0.8,1,a,0.5,'expo.out');
+    tl.fromTo(hero,{scale:0.5,opacity:0},{scale:1,opacity:1,duration:0.32,ease:'back.out(1.4)',immediateRender:true},a);
+    tl.fromTo(c1,{x:-190,y:30,scale:.4},{x:0,y:0,scale:1,duration:0.4,ease:'power3.out',immediateRender:true},a);
+    tl.fromTo(c2,{x:60,y:-60,scale:.7},{x:-20,y:25,scale:1.05,duration:D,ease:'power1.out',immediateRender:true},a);
+    const wl=el('cam',cam,'z-index:'+(clown?3:1)); S.lines.forEach(L=>line(wl,L,false));
+    if(clown){ tl.to(cam,{rotation:22,scale:0.82,opacity:0.6,transformOrigin:'360px 640px',duration:0.22,ease:'power3.in'},b-0.22); }
+  }
+  if(S.type==='object'){
+    const g=el('cam',cam); grid(g,330,620,520,620,'#bbb');
+    box(g,360,620,520,520,'background:radial-gradient(closest-side,rgba(255,255,255,.17),transparent)');
+    asset(g,'object2',355,615,400,420);
+    S.lines.forEach(L=>line(g,L,true));
+    tl.fromTo(g,{rotation:-36,scale:0.48,transformOrigin:'360px 620px'},{rotation:0,scale:1,duration:1.15,ease:'power1.out',immediateRender:true},a);
+    tl.to(g,{scale:1.05,duration:D-1.15,ease:'none'},a+1.15);
+  }
+  if(S.type==='card'){
+    road(cam,a+0.04,0.3);
+    const g=el('cam',cam);
+    const card=box(g,361,641,368,527,'background:#8e8e8e;box-shadow:10px 24px 46px rgba(0,0,0,.28)');
+    const T=(t,x,y,s,wt)=>{const d=el('a',card,`left:${x}px;top:${y}px;font-size:${s}px;font-weight:${wt};color:#fff;letter-spacing:-.03em;line-height:1;white-space:nowrap;transform:translateY(-50%)`);d.textContent=t;return d;};
+    const title=T(CONFIG.cardTitle,0,124,94,700); title.style.width='368px'; title.style.textAlign='center';
+    el('a',card,'left:41px;top:190px;width:286px;height:10px;background:#444');
+    CONFIG.cardRows.forEach((r,i)=>{ const y=[258,341,434][i], row=el('a',card,`left:0;top:0;width:368px`);
+      const ic=el('a',row,`left:26px;top:${y-25}px;width:50px;height:50px`); ic.innerHTML=`<svg viewBox="0 0 50 50" width="50" height="50">${ICON[r[0]]}</svg>`;
+      const tx=T(r[1],96,y,45,600); row.appendChild(tx);
+      tl.fromTo(row,{opacity:0,y:18},{opacity:1,y:0,duration:0.32,ease:'power2.out',immediateRender:true},r[2]); });
+    const pin=el('a',card,'left:148px;top:-12px;width:80px;height:80px'); pin.innerHTML='<svg width="80" height="80"><ellipse cx="24" cy="52" rx="20" ry="11" fill="rgba(0,0,0,.35)" transform="rotate(35 24 52)"/><circle cx="34" cy="40" r="23" fill="#b80008"/><circle cx="46" cy="22" r="18" fill="#e3131c"/><circle cx="51" cy="17" r="5" fill="#ff8a8a"/></svg>';
+    zoom(g,0.45,0.76,a,0.16,'power2.out'); zoom(g,0.76,1,a+0.16,1.7,'power3.out');
+  }
+  if(S.type==='brand'){
+    let logo;
+    if(CONFIG.assets.logo) logo=asset(cam,'logo',360,592,606,190);
+    else { logo=box(cam,360,592,606,160,'font:700 120px/160px IT;text-align:center;letter-spacing:-.04em'); logo.innerHTML='<span style="background:linear-gradient(90deg,#4f5bd5,#962fbf,#d62976,#fa7e1e,#feda75);-webkit-background-clip:text;color:transparent">BrandName</span>'; }
+    tl.fromTo(logo,{scale:0.08},{scale:1.04,duration:0.14,ease:'power2.out',immediateRender:true},a);
+    tl.to(logo,{scale:0.94,duration:0.3,ease:'sine.inOut'},a+0.14);
+    tl.to(logo,{scale:1,duration:1.0,ease:'sine.out'},a+0.44);
+    const ring=el('a',cam,'left:360px;top:640px;width:1600px;height:1600px;margin:-800px 0 0 -800px;border-radius:50%;background:rgba(244,60,60,.40);border:18px solid rgba(240,25,35,.8);box-sizing:border-box;opacity:0;z-index:2');
+    tl.set(ring,{opacity:1},10.00);
+    // diameter every 2 frames: 10, 48, 176, 468, 872, 1160, 1500 px
+    let prev=10; [48,176,468,872,1160,1500].forEach((d,i)=>{ tl.fromTo(ring,{scale:prev/1600},{scale:d/1600,duration:0.08,ease:'none',immediateRender:false},10.00+i*0.08); prev=d; });
+    tl.to(ring,{opacity:0.3,duration:0.55,ease:'none'},10.08);
+    tl.to(ring,{opacity:0,duration:0.55,ease:'none'},10.63);
+    const wl=el('cam',cam,'z-index:3'); S.lines.forEach(L=>line(wl,L,false));
+    // exit: a cream circle opens from the centre and wipes everything
+    const hole=el('a',sc,'left:360px;top:640px;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;background:#fbf9f5;z-index:8;transform:scale(0)');
+    tl.fromTo(hole,{scale:0},{scale:1,duration:0.1,ease:'power1.in',immediateRender:true},b-0.1);
+  }
+  if(S.type==='type'){ zoom(cam,0.98,1.04,a,D,'none'); }
+  if(S.type==='shot'){
+    const g=el('cam',cam);
+    asset(g,'screenshot',358,657,697,506,'border-radius:28px;overflow:hidden;box-shadow:0 0 60px rgba(255,255,255,.14)');
+    zoom(g,0.72,0.93,a,0.4,'power2.out','358px 657px'); zoom(g,0.93,1,a+0.4,D-0.4,'sine.out','358px 657px');
+  }
+  if(S.type==='props'){
+    asset(cam,'badge',360,193,220,30);
+    const k=asset(cam,'props',430,1000,720,620);
+    tl.fromTo(k,{x:30,y:-30,rotation:2,scale:1.03},{x:-15,y:35,rotation:-4,scale:0.98,duration:0.65,ease:'power1.out',immediateRender:true},a);
+    tl.to(k,{x:0,y:-10,rotation:0,scale:1,duration:D-0.65,ease:'sine.inOut'},a+0.65);
+    const veil=el('fx',sc,'background:#fbf9f5;opacity:0;z-index:8'); tl.to(veil,{opacity:.85,duration:0.1},b-0.1);
+  }
+  if(!['head','object','road','brand'].includes(S.type)) S.lines.forEach(L=>line(cam,L,!light));
+  // circular iris: the next scene opens as a growing circle over the previous one (0.2 s, linear)
+  if(S.iris){ tl.fromTo(sc,{clipPath:'circle(20px at 360px 640px)'},{clipPath:'circle(760px at 360px 640px)',duration:0.2,ease:'none',immediateRender:false},a);
+    const rim=el('a',sc,'left:360px;top:640px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;box-shadow:inset 0 0 6px 3px rgba(255,255,255,.12);z-index:20');
+    tl.fromTo(rim,{scale:1,opacity:1},{scale:38,opacity:0,duration:0.2,ease:'none',immediateRender:false},a); tl.set(rim,{opacity:0},0); tl.set(rim,{opacity:1},a); }
+});
+tl.set({},{},CONFIG.duration);
+// render_html times out on long 1080x1920 renders: render ~5 s pieces (copy the file, set from and
+// data-duration to the piece length) and join them with ffmpeg concat.
+if(CONFIG.from>0){ const m=gsap.timeline({paused:true}), q={t:CONFIG.from};
+  m.to(q,{t:CONFIG.duration,duration:CONFIG.duration-CONFIG.from,ease:'none',onUpdate:()=>tl.seek(q.t,false)});
+  tl.seek(CONFIG.from,false); window.__timelines['kinetic']=m; }
+else window.__timelines['kinetic']=tl;
+})();
+</script>
+</body>
+</html>

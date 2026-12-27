@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Keyword Lockup Captions (realtor-reel style)</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>
+@font-face{font-family:P;src:url(fonts/Poppins-Light.ttf);font-weight:300}
+@font-face{font-family:P;src:url(fonts/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(fonts/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:P;src:url(fonts/Poppins-ExtraBold.ttf);font-weight:800}
+html,body{margin:0;background:transparent;overflow:hidden}
+#stage{position:relative;overflow:hidden;font-family:P,sans-serif}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.abs{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;will-change:transform,filter,opacity}
+.lead{font-weight:300;color:#fff;letter-spacing:-0.02em}
+.kick{font-weight:700;color:#fff;letter-spacing:-0.02em}
+.hero{font-weight:800;letter-spacing:-0.035em;-webkit-background-clip:text;background-clip:text;color:transparent;
+      background-size:cover;background-position:center}
+.sub{font-weight:800;color:#fff;letter-spacing:-0.03em}
+.mini{font-weight:400;color:#fff;letter-spacing:-0.01em}
+.chip{display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:rgba(40,38,36,.55)}
+.glowwrap{position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="keyword-lockup" data-start="0" data-fps="30">
+  <img id="bg" style="display:none" />
+</div>
+<script src="../../library/assets/vendor/gsap.min.js"></script>
+<script>
+(function () {
+/* ===================== CONFIG =====================
+ W,H        output size (720x1280 or 1080x1920; every measure scales from a 720-wide design)
+ duration   seconds of the overlay
+ backdrop   "" for a transparent overlay; a picture path only for testing against a frame
+ events:
+  {type:"lockup", start, end, x?(0-1 centre, default .5), y(0-1 top of lockup), heroSize?(design px, default 104), heroMax?(max width, 540),
+     lead:"Here's", kick:[{t:"what",at:0.48},{t:"with me",at:1.0}],   // small bold slot, each replaces the previous
+     hero:"working", heroAt, fill:{colors:["#9dff8a","#18c21c"]} | {image:"file.jpg"}, glow:"#22ff22",
+     sub:"with", subAt, sub2:"emotion", sub2At, sub2Fill:{colors:[...]}, heroToWhite: seconds (optional, hero turns white with glow) }
+  {type:"mini", words:[{t,start,end}], y:0.45, x?:.5}     // small chest words, 1-2 at a time
+  {type:"chips", y:0.47, end, items:[{t:"Clear Goals",at},{t:"Defined Expectations",at},{t:"Plan",at}]}
+==================================================== */
+const CONFIG = window.LOCKUP_CONFIG || {
+  W: 720, H: 1280, duration: 13.6, backdrop: "",
+  events: [
+    {type:"lockup",start:0.0,end:2.15,y:0.205,lead:"Here's",kick:[{t:"what",at:0.30},{t:"actually",at:1.28},{t:"looks like",at:1.68}],
+      hero:"working",heroAt:0.30,heroSize:118,fill:{colors:["#7dff6e","#12b51a"]},glow:"#1fe31f",sub:[{t:"with",at:0.40},{t:"with me",at:0.62}]},
+    {type:"mini",y:0.355,x:0.66,end:3.70,words:[{t:"it's not",start:2.32,line:0,bold:1},{t:"about",start:2.72,line:1,bold:1},{t:"transactions",start:2.96,line:2,bold:1}]},
+    {type:"lockup",start:3.76,end:4.75,y:0.265,lead:"",kick:[{t:"it's about",at:3.76}],hero:"strategy",heroSize:94,heroAt:4.16,fill:{colors:["#d86bf0","#8a12b8"]},glow:"#b026ff"},
+    {type:"lockup",start:4.96,end:7.0,y:0.27,x:0.47,lead:"From",kick:[{t:"every",at:5.76},{t:"decision",at:6.0},{t:"is intentional",at:6.4}],
+      hero:"Day 1",heroAt:5.2,fill:{colors:["#f6b4f6","#e07be4"]},glow:"#ff8cff",heroToWhite:5.75},
+    {type:"mini",y:0.44,words:[{t:"with",start:7.12,end:7.44},{t:"clear",start:7.44,end:7.68},{t:"goals",start:7.68,end:8.16},{t:"defined",start:8.16,end:8.56},{t:"expectations",start:8.56,end:9.2},{t:"and a",start:9.2,end:9.68},{t:"plan built",start:9.68,end:10.16},{t:"around",start:10.16,end:10.48},{t:"your",start:10.48,end:10.8},{t:"position.",start:10.8,end:11.2}]},
+    {type:"chips",y:0.482,end:11.15,items:[{t:"Clear Goals",at:7.68},{t:"Defined Expectations",at:8.56},{t:"Plan",at:9.68}]},
+    {type:"lockup",start:11.25,end:13.55,y:0.19,lead:"I lead",kick:[{t:"with",at:11.76}],hero:"statistics",heroAt:12.0,fill:{image:"test-assets/stock-screen.jpg"},glow:"#000000",
+      sub:"not",subAt:12.72,sub2:"emotion",sub2At:12.88,sub2Fill:{colors:["#ff5a5a","#b3121c"]}}
+  ]
+};
+/* ================================================== */
+const W = CONFIG.W, H = CONFIG.H, U = W / 720;   // 1 design unit = 1px at 720 wide
+const stage = document.getElementById("stage");
+stage.style.width = W + "px"; stage.style.height = H + "px";
+stage.dataset.width = W; stage.dataset.height = H; stage.dataset.duration = CONFIG.duration;
+if (CONFIG.backdrop) { const b = document.getElementById("bg"); b.src = CONFIG.backdrop; b.style.display = "block"; }
+const tl = gsap.timeline({ paused: true });
+const mk = (cls, txt, css) => { const d = document.createElement("div"); d.className = "abs " + cls; d.textContent = txt; Object.assign(d.style, css || {}); stage.appendChild(d); return d; };
+const fillCss = (f) => f && f.image ? { backgroundImage: `url(${f.image})` }
+  : { backgroundImage: `linear-gradient(180deg, ${(f && f.colors || ["#fff", "#ddd"]).join(",")})` };
+const B = (v) => `blur(${v * U}px)`;
+
+// IN: slide from the left with blur, like the reference (0.2 s, expo out)
+function blurIn(el, at, dx = -40, dur = 0.22, extra = {}) {
+  tl.fromTo(el, { opacity: 0, x: (el._x || 0) + dx * U, filter: B(10) + (extra.from || "") },
+    { opacity: 1, x: el._x || 0, filter: B(0) + (extra.to || ""), duration: dur, ease: "expo.out" }, at);
+}
+// OUT: smear to the right and fade (0.16 s)
+function smearOut(el, at, dur = 0.16) {
+  tl.to(el, { opacity: 0, x: (el._x || 0) + 50 * U, filter: B(12), duration: dur, ease: "power2.in" }, at);
+}
+function place(el, x, y) { el._x = x; gsap.set(el, { x, y }); }
+
+function lockup(e) {
+  const cx = (e.x ?? 0.5) * W, top = e.y * H;
+  const heroSize = Math.min((e.heroSize || 104) * U, (e.heroMax || 540) * U / (measure(e.hero, 800, 100) / 100));  // 104u default, shrinks so the word is never wider than 540u (75% of W)
+  const hero = mk("hero", e.hero, Object.assign({ fontSize: heroSize + "px", lineHeight: 1 }, fillCss(e.fill)));
+  const glow = e.glow || "#ffffff";
+  hero.style.filter = "none";
+  const heroW = measure(e.hero, 800, heroSize, -0.035);
+  const leadSize = 88 * U, kickSize = 44 * U;
+  const leadW = e.lead ? measure(e.lead, 300, leadSize, -0.02) : 0;
+  const heroX = cx - heroW / 2;
+  // lead line sits on top; its left edge is the hero's left + 4% of W (or centred if no lead)
+  let leadX = heroX + 0.03 * W;
+  const leadTop = top, leadBase = top + leadSize * 1.02;
+  const heroTop = leadBase - heroSize * 0.30;              // hero tucks up into the lead line
+  place(hero, heroX, heroTop);
+  hero.style.textShadow = "none";
+  const shadow = `drop-shadow(0 ${2 * U}px ${5 * U}px rgba(0,0,0,.28)) drop-shadow(0 0 ${14 * U}px ${glow}66)`;
+  if (e.lead) {
+    const lead = mk("lead", e.lead, { fontSize: leadSize + "px", lineHeight: 1, textShadow: `0 ${2 * U}px ${8 * U}px rgba(0,0,0,.25)` });
+    place(lead, leadX, leadTop); blurIn(lead, e.start, -70); smearOut(lead, e.end - 0.16);
+  }
+  // kicker slot: right of the lead (or centred above hero when there is no lead)
+  (e.kick || []).forEach((k, i) => {
+    const kw = measure(k.t, 700, kickSize, -0.02);
+    const kx = e.lead ? leadX + leadW + 10 * U : cx - kw / 2;
+    const ky = e.lead ? leadBase - kickSize * 1.02 - 2 * U : heroTop - kickSize * 0.92;
+    const el = mk("kick", k.t, { fontSize: kickSize + "px", lineHeight: 1, textShadow: `0 ${2 * U}px ${6 * U}px rgba(0,0,0,.3)` });
+    place(el, kx, ky);
+    blurIn(el, k.at, -12, 0.12);
+    const next = e.kick[i + 1];
+    if (next) tl.to(el, { opacity: 0, filter: B(6), duration: 0.08, ease: "none" }, next.at - 0.02);
+    else smearOut(el, e.end - 0.16);
+  });
+  // hero: flies in from the left, pale and blurred, colour settles (0.28 s)
+  tl.fromTo(hero, { opacity: 0, x: heroX - 90 * U, scaleX: 1.12, transformOrigin: "0% 50%", filter: `blur(${14 * U}px) brightness(1.7) saturate(0.35) ` + shadow },
+    { opacity: 1, x: heroX, scaleX: 1, filter: "blur(0px) brightness(1) saturate(1) " + shadow, duration: 0.28, ease: "expo.out" }, e.heroAt);
+  hero._x = heroX; smearOut(hero, e.end - 0.13);
+  if (e.heroToWhite) {   // a white copy fades in over the coloured word, keeping its coloured glow
+    const wh = mk("hero", e.hero, Object.assign({ fontSize: heroSize + "px", lineHeight: 1 }, fillCss({ colors: ["#ffffff", "#f2f2f2"] })));
+    wh.style.filter = `drop-shadow(0 0 ${10 * U}px ${glow}aa)`; place(wh, heroX, heroTop);
+    tl.to(wh, { opacity: 1, duration: 0.3, ease: "none" }, e.heroToWhite); smearOut(wh, e.end - 0.13);
+  }
+  // optional third line: white "with"/"not" + a second coloured keyword
+  if (e.sub) {
+    // sub may be a string (with subAt) or a list [{t,at}] where each replaces the last ("with" -> "with me")
+    const subs = typeof e.sub === "string" ? [{ t: e.sub, at: e.subAt }] : e.sub;
+    const s = 80 * U, sy = heroTop + heroSize * 0.98 - s * 0.32, sx = heroX + 0.12 * W;
+    let lastW = 0;
+    subs.forEach((it, i) => {
+      const sub = mk("sub", it.t, { fontSize: s + "px", lineHeight: 1, textShadow: `0 ${2 * U}px ${8 * U}px rgba(0,0,0,.3)` });
+      place(sub, sx, sy);
+      if (i === 0) blurIn(sub, it.at, -30, 0.15); else tl.to(sub, { opacity: 1, duration: 0.01 }, it.at);
+      const nx = subs[i + 1];
+      if (nx) tl.to(sub, { opacity: 0, duration: 0.01 }, nx.at); else smearOut(sub, e.end - 0.16);
+      lastW = measure(it.t, 800, s, -0.03);
+    });
+    if (e.sub2) {
+      const s2 = mk("hero", e.sub2, Object.assign({ fontSize: s * 0.95 + "px", lineHeight: 1 }, fillCss(e.sub2Fill)));
+      s2.style.filter = shadow;
+      place(s2, sx + lastW + 8 * U, sy + s * 0.04); blurIn(s2, e.sub2At, -40, 0.2); smearOut(s2, e.end - 0.13);
+    }
+  }
+}
+
+function mini(e) {
+  // words without "line" replace each other in one spot; words with "line" stack (0,1,2...) and stay until e.end
+  const size = (e.size || 34) * U;
+  e.words.forEach((w) => {
+    const el = mk("mini", w.t, { fontSize: size + "px", lineHeight: 1, fontWeight: w.bold ? 700 : 400,
+      textShadow: `0 ${1 * U}px ${6 * U}px rgba(0,0,0,.45)` });
+    const ww = measure(w.t, w.bold ? 700 : 400, size, -0.01);
+    const y = e.y * H + (w.line || 0) * size * 1.0;
+    place(el, (e.x ?? 0.5) * W - ww / 2, y);
+    tl.fromTo(el, { opacity: 0, filter: B(6), scale: 0.92 }, { opacity: 1, filter: B(0), scale: 1, duration: 0.1, ease: "power2.out" }, w.start);
+    const out = w.line !== undefined ? (e.end ?? w.end) : w.end;
+    tl.to(el, { opacity: 0, filter: B(5), duration: 0.06, ease: "none" }, out - 0.03);
+  });
+}
+
+function chips(e) {
+  const size = 17 * U, h = 44 * U, padX = 38 * U, gap = 14 * U, rad = 10 * U;
+  const ws = e.items.map((it) => measure(it.t, 700, size, 0) + padX * 2);
+  const row1 = ws.slice(0, 2), w1 = row1.reduce((a, b) => a + b, 0) + gap * (row1.length - 1);
+  e.items.forEach((it, i) => {
+    const el = mk("chip", it.t, { fontSize: size + "px", height: h + "px", width: ws[i] + "px", borderRadius: rad + "px",
+      boxShadow: `0 ${4 * U}px ${14 * U}px rgba(0,0,0,.18)` });
+    let x, y;
+    if (i < 2) { x = W / 2 - w1 / 2 + (i ? ws[0] + gap : 0); y = e.y * H; }
+    else { const rowW = ws.slice(2).reduce((a, b) => a + b, 0) + gap * (ws.length - 3); x = W / 2 - rowW / 2 + ws.slice(2, i).reduce((a, b) => a + b + gap, 0); y = e.y * H + h + 6 * U; }
+    place(el, x, y);
+    tl.fromTo(el, { opacity: 0, scale: 0.7, filter: B(8) }, { opacity: 1, scale: 1, filter: B(0), duration: 0.25, ease: "back.out(1.6)" }, it.at);
+    tl.to(el, { opacity: 0, filter: B(10), scale: 1.08, duration: 0.15, ease: "power2.in" }, e.end - 0.15);
+  });
+}
+
+// text width with Canvas (fonts must be loaded first)
+const ctx = document.createElement("canvas").getContext("2d");
+function measure(t, weight, size, track = 0) { ctx.font = `${weight} ${size}px P`; return ctx.measureText(t).width + track * size * Math.max(0, t.length - 1); }
+
+function build() {
+  CONFIG.events.forEach((e) => { if (e.type === "lockup") lockup(e); else if (e.type === "mini") mini(e); else if (e.type === "chips") chips(e); });
+  tl.seek(0);
+}
+// register at once (length fixed) so the renderer finds it; tweens are added when the fonts are in
+tl.set({}, {}, CONFIG.duration);
+window.__timelines["keyword-lockup"] = tl;
+const fams = ["300", "400", "700", "800"].map((w) => document.fonts.load(`${w} 40px P`));
+Promise.all(fams).then(build);
+})();
+</script>
+</body>
+</html>

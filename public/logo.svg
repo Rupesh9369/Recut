@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#111114"/>
+  <!-- a play triangle, cut once and slid apart -->
+  <path d="M160 102 L398 240 Q408 247 400 253 L160 253 Z" fill="#ffffff" transform="translate(22 -8)"/>
+  <path d="M160 277 L398 277 Q406 278 398 283 L160 420 Z" fill="#ff4757" transform="translate(-22 2)"/>
+</svg>
