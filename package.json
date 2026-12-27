@@ -39,11 +39,45 @@
       "uninstallerSidebar": "build/installerSidebar.bmp",
       "installerHeader": "build/installerHeader.bmp",
       "include": "build/installer.nsh"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "public/icon.png",
+      "category": "public.app-category.video",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Recut records your voice when you use voiceover or voice input.",
+        "NSCameraUsageDescription": "Recut uses the camera when you record with it.",
+        "NSScreenCaptureUsageDescription": "Recut records the screen when you ask it to."
+      },
+      "artifactName": "Recut-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "background": "build/dmg.png",
+      "window": {
+        "width": 640,
+        "height": 400
+      },
+      "iconSize": 100,
+      "contents": [
+        {
+          "x": 170,
+          "y": 200
+        },
+        {
+          "x": 470,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
   },
   "scripts": {
     "start": "vite build && electron .",
-    "test": "tsc --noEmit && node test/check.mjs"
+    "test": "tsc --noEmit && node test/check.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@fontsource/abril-fatface": "^5.3.1",

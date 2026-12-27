@@ -1,0 +1,40 @@
+# Builds the Mac DMGs on real Macs and tests the packaged app there.
+name: Mac build
+on: workflow_dispatch
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64 }
+          - { os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: node node_modules/ffmpeg-static/install.js
+      - run: npm test
+      - run: npx vite build
+      - run: npx electron-builder --mac --${{ matrix.arch }} --publish never
+      - name: Check the DMG opens and the app is signed
+        run: |
+          hdiutil attach release/*.dmg -nobrowse -mountpoint /tmp/dmg
+          ls -la /tmp/dmg
+          cp -R /tmp/dmg/Recut.app /tmp/Recut.app
+          hdiutil detach /tmp/dmg
+          codesign --verify --deep --strict /tmp/Recut.app
+      - name: Smoke test with spoken audio
+        run: |
+          say -o /tmp/speech.aiff "Hello, this is a test of the Recut video editor."
+          node scripts/smoke.mjs /tmp/Recut.app/Contents/MacOS/Recut --speech /tmp/speech.aiff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-${{ matrix.arch }}
+          path: |
+            release/*.dmg
+            smoke.png
