@@ -56,7 +56,9 @@ try {
   }
   await sleep(6500) // the intro
   await click('Blank project')
-  await click('Open in editor')
+  // Studio opens first where an AI tool is installed; without one the editor may already be up.
+  await page("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Open in editor')?.click()")
+  await sleep(2000)
   await call('import_media', { paths: [file('sample.mp4')] })
   await sleep(2000)
   const video = (await call('get_project')).clips[0]
