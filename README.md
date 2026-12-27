@@ -41,6 +41,8 @@ Videos: [intro](docs/intro.mp4), [a sample export](docs/export-sample.mp4).
 2. The installer is not code signed yet, so Windows SmartScreen may say "Unknown publisher". Choose **More info**, then **Run anyway**.
 3. The installer can also fetch a Whisper voice model and AI command line tools. Both are optional.
 
+**On a Mac** (Apple Silicon): open the DMG and drag Recut to Applications. It is not notarized, so the first time macOS will block it: open **System Settings > Privacy & Security** and click **Open Anyway**.
+
 ## How it works
 
 1. Start a project and drop in your video.
@@ -65,7 +67,7 @@ Build the installer: `npx vite build && npx electron-builder --win`
 
 ## Status
 
-This is version 1.0.0 and it is young. Windows only for now. Some things are basic (eye contact correction, planar tracking), and Speed direction and audio pitch are not done yet. Please [open an issue](../../issues) when something breaks.
+This is version 1.0.0 and it is young. Windows, and Macs with Apple Silicon. Intel Macs are not supported. Some things are basic (eye contact correction, planar tracking), and Speed direction and audio pitch are not done yet. Please [open an issue](../../issues) when something breaks.
 
 ## Contributing
 

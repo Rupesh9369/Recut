@@ -334,15 +334,8 @@ function buildExport(p, out, filterFile, prefix = 'vid-editor') {
       const corner = [0, 1, 2, 3].map((i) => `x${i}='${line(c.quad, 1 + i * 2, on)}':y${i}='${line(c.quad, 2 + i * 2, on)}'`).join(':')
       // The see-through border is what shows outside the corners.
       warp = `,format=gbrap,pad=iw+4:ih+4:2:2:color=black@0,scale=${W}:${H},setsar=1,perspective=${corner}:sense=destination:eval=frame,format=rgba`
-      if (c.alphas) {
-        files[`${prefix}-o${k}.cmd`] = Array.from({ length: Math.ceil((to - from) * fps) + 1 }, (_, i) => {
-          const at = Number(from) + i / fps
-          const j = c.alphas.findIndex((r) => r[0] > at)
-          const [a, b] = j < 0 ? [c.alphas.at(-1), c.alphas.at(-1)] : j === 0 ? [c.alphas[0], c.alphas[0]] : [c.alphas[j - 1], c.alphas[j]]
-          return `${at.toFixed(3)} colorchannelmixer@o${k} aa ${num(a[1] + (b[1] - a[1]) * (b[0] > a[0] ? (at - a[0]) / (b[0] - a[0]) : 0))};`
-        }).join('\n') + '\n'
-        warp += `,sendcmd=f=${prefix}-o${k}.cmd,colorchannelmixer@o${k}=aa=${num(c.alphas[0][1])}`
-      }
+      // geq rather than sendcmd: the older ffmpeg in Mac builds ignores a changing colorchannelmixer.
+      if (c.alphas) warp += `,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(${line(c.alphas, 1, 'T')})'`
       at = '0:0'
     }
     let after = warp
