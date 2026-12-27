@@ -34,9 +34,12 @@ const connect = async (port, pick) => {
     return d.result.result.value
   }
 }
+let look
 try {
   const page = await connect(9282, (t) => t.type === 'page')
   const main = await connect(9281, () => true)
+  look = Object.assign((x) => page(x), { shot: () => main("require('electron').BrowserWindow.getAllWindows()[0].webContents.capturePage().then((i) => i.toPNG().toString('base64'))") })
+  console.log('windows:', await main("require('electron').BrowserWindow.getAllWindows().length"))
   const click = async (text) => {
     for (let i = 0; i < 40; i++) {
       if (await page(`(() => { const b = [...document.querySelectorAll('button')].find((e) => e.offsetParent && e.textContent.trim() === ${JSON.stringify(text)} && !e.disabled); b?.click(); return !!b })()`)) return sleep(1500)
@@ -82,6 +85,7 @@ try {
   console.log('ALL PASSED')
 } catch (e) {
   console.error(e.message)
+  try { console.log('SCREEN:', await look("document.body.innerText.slice(0, 600)")); fs.writeFileSync('smoke.png', Buffer.from(await look.shot(), 'base64')) } catch (x) { console.log('no screen', x.message) }
   process.exitCode = 1
 } finally {
   app.kill()
