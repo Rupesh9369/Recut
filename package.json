@@ -16,7 +16,8 @@
       "package.json",
       "LICENSE",
       "THIRD_PARTY.md",
-      "TRADEMARKS.md"
+      "TRADEMARKS.md",
+      "NOTICE"
     ],
     "asarUnpack": [
       "node_modules/ffmpeg-static/**",

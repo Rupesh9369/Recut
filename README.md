@@ -73,4 +73,4 @@ Help is welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[GNU AGPL v3](LICENSE). You may use, change and share Recut. If you share a changed version, or run one as a service for others, you must publish its full source under the same license. The Recut name and logo are not covered: see [TRADEMARKS.md](TRADEMARKS.md). Third-party parts keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md).
+[GNU AGPL v3](LICENSE). You may use, change, share and even sell Recut, **but you must give full credit**: keep "Based on Recut - https://github.com/Rupesh9369/Recut (recut.pro)" where your users can see it (see [NOTICE](NOTICE)). If you share a changed version, or run one as a service for others, you must publish its full source under the same license. The Recut name and logo are not covered: see [TRADEMARKS.md](TRADEMARKS.md). Third-party parts keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md).
