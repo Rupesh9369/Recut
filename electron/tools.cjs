@@ -37,7 +37,10 @@ const list = (bin) => TOOLS.map((t) => ({ id: t.id, name: t.name, group: t.group
 function run(exe, args, say, env) {
   return new Promise((resolve, reject) => {
     let last = ''
-    const child = spawn(exe, args, { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    const all = { ...process.env, ...env }
+    // PowerShell 7's module folders, if inherited, stop Windows PowerShell from loading its own commands.
+    delete all.PSModulePath
+    const child = spawn(exe, args, { env: all, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
     const read = (chunk) => {
       const line = String(chunk).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean).pop()
       if (line) say((last = line.slice(0, 160)))
@@ -71,7 +74,10 @@ async function install(id, bin, say) {
     }
     // A Node installed a moment ago is not on this app's PATH yet. On a Mac, install where no password is needed.
     const env = { PATH: [...nodeDirs(), process.env.PATH].join(path.delimiter) }
-    await (win() ? run('cmd', ['/c', 'npm', 'install', '-g', t.npm], say, env) : run('npm', ['install', '-g', '--prefix', path.join(os.homedir(), '.local'), t.npm], say, env))
+    // Always into the folder Recut looks in, whatever prefix this npm is set to.
+    const prefix = win() ? path.join(process.env.APPDATA ?? '', 'npm') : path.join(os.homedir(), '.local')
+    const args = ['install', '-g', '--prefix', prefix, t.npm]
+    await (win() ? run('cmd', ['/c', 'npm', ...args], say, env) : run('npm', args, say, env))
   } else {
     const env = { CODEX_NON_INTERACTIVE: '1' }
     await (win()
